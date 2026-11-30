@@ -14,8 +14,8 @@ This is a working platform, not a starter kit. You only need to change things wh
    - *Live Server* (Ritwick Dey): live preview that reloads on save
    - An AI assistant you can chat with about the code, such as *Claude Code* or *GitHub Copilot Chat*. The `CLAUDE.md` file in this folder briefs any assistant on how the project works, so it doesn't break the rules (no build step, content only in `js/data`, and so on).
 3. **Open the project.** Unzip `judge-arena.zip`, then use *File → Open Folder…* and choose the `judge-arena` folder.
-4. **Preview it.** Right-click `index.html` → **Open with Live Server**. Sign in with *Instructor access* (code in `js/config.js`) to unlock every world.
-5. **Change the instructor code** in `js/config.js` now, before you forget. The repository is public, so anyone can read it.
+4. **Preview it.** Right-click `index.html` → **Open with Live Server**. Sign in with *Instructor access* (your instructor code) to unlock every world.
+5. **Change the instructor code** now, before you forget: open `tools/hash-code.html`, type a new code, and paste the two lines it shows into `js/config.js`. The repository is public, so use a long code you don't use anywhere else.
 6. **Put it on GitHub.**
    - Open the Source Control panel (`Ctrl/Cmd+Shift+G`), click **Publish to GitHub**, and choose **public**.
    - On github.com, open the repo, then **Settings → Pages → Deploy from a branch → main / (root) → Save**.
@@ -145,7 +145,7 @@ smallest change. Then tell me how to check the fix.
 
 After editing content, play the edited level once from start to finish and check the browser console (right-click → Inspect → Console) shows no red errors. Then check these, because they are the things most likely to break:
 
-1. **Unlocking.** As a new player (not instructor), World 2 stays locked until every level in World 1 is done.
+1. **Unlocking.** As a new player (not instructor), every world is open. With `openAllWorlds: false` in `js/config.js`, World 2 stays locked until every level in World 1 is done.
 2. **Checkpoints.** Leave a level part-way, come back, and press **Continue**. Your position, score and typed text should be there. Press **Start again** and it should restart.
 3. **Narrow screens and dark mode.** Make the browser about 360 pixels wide and switch your computer to dark mode. Nothing should scroll sideways, and all text should be readable.
 4. **Numbers.** Every number in a report or slide should match its notebook output, unless it's a flaw you planted on purpose (and listed in the level's `flaws`).

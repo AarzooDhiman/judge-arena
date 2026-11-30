@@ -2,7 +2,7 @@
 
 A gamified practice ground for the **JUDGE Graduate Standard**: students judge AI-assisted reports, code and slides, fix what's weak, defend their work out loud, and practise the thinking AI can't do for them.
 
-Five worlds unlock one after another, followed by a boss level that ends in a one-page **judgement record**.
+Five worlds and a boss level that ends in a one-page **judgement record**. All of them are open from the start, so students can play in any order (set `openAllWorlds: false` in `js/config.js` to make each world unlock the next).
 
 | World | Levels | What it trains |
 |---|---|---|
@@ -24,6 +24,10 @@ It's plain HTML, CSS and JavaScript. There's no build step and no framework, and
 - **Short feedback.** An optional star rating after each world, and a required set of questions after the boss.
 - **A copy limit.** Copying is limited to encourage doing the work in the game. It can't stop screenshots or retyping; it's a nudge, not a lock.
 
+## Formative practice only
+
+All answers are in the page source. JUDGE Arena is for formative practice only; never attach marks to it.
+
 ---
 
 ## Run it on your computer
@@ -36,17 +40,8 @@ Double-clicking `index.html` also works in most browsers.
 
 If `supabase.enabled` is `true` in `js/config.js` but you haven't run the database script yet (see below), sign-in will fail. Set it to `false` to play on one device without a database.
 
-**Instructor preview:** on the sign-in page, open *Instructor access* and enter the `instructorCode` from `js/config.js`. **Change it before publishing**, because the file is public. This unlocks every world and opens the QR and cohort tools.
+**Instructor preview:** on the sign-in page, open *Instructor access* and enter your instructor code. `js/config.js` holds only its hash.
 
-## Publish on GitHub Pages
-
-1. Create a new **public** repository on GitHub, e.g. `judge-arena`.
-2. Upload all of these files, keeping the folders. (In VS Code: *Source Control → Publish to GitHub*.)
-3. On GitHub, go to **Settings → Pages**. Under *Build and deployment*, choose **Deploy from a branch**, then branch `main` and folder `/ (root)`. Save.
-4. After a minute, your site is at `https://<your-username>.github.io/judge-arena/`.
-5. Sign in as instructor on the live site and open **Instructor → Class QR code**. Pick the trimester and academic year, then save or screenshot the QR for your slides or the JUDGE website.
-
-Each QR code points to `…/judge-arena/?t=T1&y=25-26`, so students land with their trimester and year already filled in.
 
 ## How students sign in
 
@@ -59,27 +54,6 @@ There are no email accounts and no names.
 
 The trimester and year together form the **cohort**, such as `T1|25/26`. It groups the instructor dashboard.
 
-## Configure (`js/config.js`)
-
-- `trimesters` and `years`: the choices on the sign-in screen.
-- `instructorCode`: **change this.**
-- `copyAllowance`: copies allowed in each level before copying is blocked (default 2).
-- `blockPasteInAnswers`: set to `true` to block pasting into answer boxes. Pastes are always counted, as a length and never as content.
-- `judgeSiteUrl`: a link back to the JUDGE / DAIM site, shown in the footer.
-- `supabase`: see below.
-
-## Where progress is saved
-
-**Default (no database):** progress stays in each student's browser. Nothing is sent anywhere. Set `supabase.enabled` to `false`.
-
-**With Supabase (optional):** students can continue on any device, there is one leaderboard for everyone (the top 5 show on the front page and the top 10 on the map, using shortened player codes such as `JA-7K**`), and you get a dashboard, feedback summaries and research exports.
-
-1. Create a free project at supabase.com. Choose a region that suits your data rules (London for the UK).
-2. Open the **SQL editor**, paste all of `supabase/schema.sql`, and change `CHANGE-ME` to your own staff code. Run it. The script is safe to run again after an update, and it keeps your existing data.
-3. In **Project Settings → API**, copy the Project URL and the publishable (anon) key into `js/config.js`, then set `enabled: true`. The anon key is meant to be public.
-4. Publish again. The *Instructor* screen now has a **Cohort progress** table (it asks for the staff code), a **Feedback** summary, and **Export engagement data (CSV)**.
-
-The database tables are closed to the browser. All access goes through database functions. A 4-digit PIN is fine for a classroom game but isn't strong security, so don't store anything sensitive.
 
 ### What is stored
 
@@ -91,19 +65,14 @@ The database tables are closed to the browser. All access goes through database 
 
 It never stores what students type, which answers they chose, or checkpoints. Free-text feedback goes to `judge_feedback` and nowhere else.
 
-### Research consent
+### Data consent
 
 The first time a player signs in, a card asks whether their usage data may be included in research. They can still play fully if they say no, and they can change their mind from the Account screen. If they say no, or haven't answered, no events are recorded. Players who haven't agreed appear in the summary export with progress only.
-
-Withdrawing consent stops new events and removes the player from exports. It does not delete events already stored. To delete one player's events, use the SQL line at the end of `supabase/schema.sql`.
 
 ### Deleting an account
 
 On the Account screen a player can choose **Delete my account**. This removes their progress, feedback and usage events from the database and from their device, and withdraws consent. Only the player code stays, flagged with a `deleted_at` date in the `judge_players` table. That flag is visible in Supabase only: the instructor screen on the website doesn't list deleted players and its exports don't include them. A deleted code can't be signed in to again. The player can create a new code to start again.
 
-### Research queries (Supabase only)
-
-`supabase/research-queries.sql` has ready-made queries to paste into the Supabase SQL editor: worlds opened and completed per player, the score for each question, and the list of deleted codes. Results show in the editor and can be downloaded as CSV from there. They are not part of the website.
 ## Change the examples
 
 Each world's content lives in one file under `js/data/`:
@@ -127,8 +96,6 @@ All projects, people, data and numbers are **fictional**. "Human" examples were 
 
 For the strongest classroom reveal, swap in a few genuine samples: your own writing, consented past work, or AI output you generate yourself.
 
-The *Off the Map* frequencies are illustrative. `DEVELOPING.md` explains how to replace them with real counts from 30 AI runs.
-
 ## Folder structure
 
 ```
@@ -144,5 +111,6 @@ js/guard.js             copy limit and paste log
 js/engines.js           the level mechanics + boss + judgement record
 js/app.js               screens: sign-in, map, worlds, results, badges, instructor
 js/data/*.js            all the content
+tools/hash-code.html    makes the instructor code hash for js/config.js
 supabase/schema.sql     optional database (run it once; safe to run again)
 ```

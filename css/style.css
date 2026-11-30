@@ -110,6 +110,7 @@ p { margin: 0; }
 .eyebrow { font-size: 0.78rem; letter-spacing: 0.12em; text-transform: uppercase; font-weight: 700; color: var(--ink-2); }
 .hint { color: var(--ink-2); font-size: 0.9rem; }
 .hint.small, .small { font-size: 0.85rem; }
+.practice-note { align-self: center; width: fit-content; margin: 0; padding: 4px 12px; border: 1px solid var(--line); border-radius: 999px; background: var(--card-2); color: var(--ink-2); font-size: 0.82rem; font-weight: 700; }
 .center { text-align: center; }
 .error { color: var(--bad); font-weight: 700; min-height: 1.2em; }
 .warn-text { color: var(--warn); }

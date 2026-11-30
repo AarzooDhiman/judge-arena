@@ -87,6 +87,9 @@
   /* ---------------- leaderboard (one list for everyone, shortened codes) ---------------- */
   const shortCode = (c) => String(c || "").slice(0, 5) + "**";
 
+  /* Shown on the sign-in screen and every results screen. */
+  const practiceNote = () => h("p", { class: "practice-note" }, "Practice activity — not marked");
+
   /* ---------------- login ---------------- */
   function showLogin(msg) {
     const params = new URLSearchParams(location.search);
@@ -149,7 +152,8 @@
     const staff = h("details", { class: "staff" }, h("summary", null, "Instructor access"),
       h("form", { class: "staff-form", onSubmit: async (e) => {
         e.preventDefault();
-        if (staffCode.value.trim() !== J.config.instructorCode) { staffErr.textContent = "That instructor code isn't right."; return; }
+        const matches = await U.codeMatches(staffCode.value.trim(), J.config.instructorCodeHash, J.config.instructorCodeHashFallback);
+        if (!matches) { staffErr.textContent = "That instructor code isn't right."; return; }
         const r = await loginInstructor();
         if (!r.ok) { staffErr.textContent = r.error; return; }
         showInstructor();
@@ -170,7 +174,7 @@
         h("p", { class: "lede" }, "Five worlds of short, playable levels on reports, code and slides. Spot what's wrong, fix what's weak, defend it out loud — and find the ideas no AI would give you."),
         h("ol", { class: "world-strip" }, S.worlds().map((w) => h("li", { class: "w-" + w.colour }, h("span", null, w.num <= 5 ? w.num : "★"), " ", w.name))),
         topBox),
-      h("section", { class: "login-card" }, h("h2", null, "Join your class"), form, staff)));
+      h("section", { class: "login-card" }, h("h2", null, "Join your class"), practiceNote(), form, staff)));
     (fromLink ? pin : tri).focus();
   }
 
@@ -223,7 +227,7 @@
       h("div", null,
         h("p", { class: "eyebrow" }, st.instructor ? "Instructor preview" : S.cohortLabel(st.profile.cohort)),
         h("h1", { class: "display" }, "Welcome, " + S.shownName(st)),
-        h("p", { class: "lede" }, next ? (done ? "World " + next.num + " is open. Keep going." : "Start with World 1. Each world unlocks the next.") : "Every world complete. Your judgement record is waiting.")),
+        h("p", { class: "lede" }, next ? (J.config.openAllWorlds ? "Every world is open. Play them in any order; if you're new, start with World 1." : done ? "World " + next.num + " is open. Keep going." : "Start with World 1. Each world unlocks the next.") : "Every world complete. Your judgement record is waiting.")),
       h("div", { class: "hero-stats" },
         h("div", null, h("b", null, done), h("span", null, "of " + worlds.length + " worlds")),
         h("div", null, h("b", null, S.totalXP()), h("span", null, "XP")),
@@ -299,7 +303,7 @@
         C.btn("What this world was about", () => showDebrief(w), "ghost"),
         w.id !== "boss" ? C.btn(S.worldFeedback(w.id) ? "Change my feedback" : "Give feedback on this world", () => showWorldFeedback(w), "ghost") : null) : null,
       wd && w.id === "boss" && !S.finalDone() ? h("div", { class: "unlock-note" }, h("p", null, "Answer the final questions to unlock your judgement record download."), C.btn("Answer the final questions", () => showFinalQuestions(() => showWorld(w)))) : null,
-      wd && nextW ? h("div", { class: "unlock-note" }, h("p", null, "World complete. ", h("strong", null, nextW.name), " is unlocked."), C.btn("Go to " + nextW.name, () => showWorld(nextW))) : null
+      wd && nextW ? h("div", { class: "unlock-note" }, h("p", null, "World complete. ", h("strong", null, nextW.name), J.config.openAllWorlds ? " is next." : " is unlocked."), C.btn("Go to " + nextW.name, () => showWorld(nextW))) : null
     ]);
   }
 
@@ -418,12 +422,13 @@
     const nextW = ws[ws.indexOf(w) + 1];
     const actions = [];
     if (nextL) actions.push(C.btn("Next: " + nextL.title, () => playLevel(w, nextL)));
-    else if (wd && nextW) actions.push(C.btn("Unlocked: " + nextW.name + " →", () => showWorld(nextW)));
+    else if (wd && nextW) actions.push(C.btn((J.config.openAllWorlds ? "Next world: " : "Unlocked: ") + nextW.name + " →", () => showWorld(nextW)));
     else if (wd && !nextW) actions.push(C.btn("Open my judgement record", showRecord));
     actions.push(C.btn("Back to " + w.name, () => showWorld(w), "ghost"));
     actions.push(C.btn("Play again", () => playLevel(w, L), "ghost"));
     frame(h("section", { class: "results w-" + w.colour },
       h("p", { class: "eyebrow" }, L.title + " complete"),
+      practiceNote(),
       h("div", { class: "big-score" }, h("b", null, res.score), h("span", null, " / " + res.max)),
       h("div", { class: "stars big", "aria-label": r.stars + " stars" }, [0, 1, 2].map((k) => h("span", { class: "star" + (k < r.stars ? " on" : "") }, "★"))),
       r.improved && !r.first ? h("p", { class: "hint" }, "New personal best.") : null,
@@ -432,7 +437,7 @@
       C.lesson(res.lesson),
       worldJustDone && w.debrief ? debriefBlock(w, true) : null,
       worldJustDone && w.id !== "boss" && !S.worldFeedbackAsked(w.id) ? feedbackSlot(w) : null,
-      !nextL && wd && nextW ? h("p", { class: "unlock-flash" }, "World " + nextW.num + " unlocked: " + nextW.name) : null,
+      !J.config.openAllWorlds && !nextL && wd && nextW ? h("p", { class: "unlock-flash" }, "World " + nextW.num + " unlocked: " + nextW.name) : null,
       h("div", { class: "row-center" }, actions)));
   }
 
@@ -582,7 +587,7 @@
         h("p", { class: "lede" }, "A practice ground for the JUDGE Graduate Standard: using AI in your work while keeping your own judgement in charge."),
         h("h2", null, "How it works"),
         C.list([
-          "Five worlds, each unlocking the next: Taste (what good looks like), Hunt (verify), Craft (fix), Defend (explain out loud), Beyond the Prompt (think where AI can't). Then a boss level.",
+          (J.config.openAllWorlds ? "Five worlds you can play in any order: " : "Five worlds, each unlocking the next: ") + "Taste (what good looks like), Hunt (verify), Craft (fix), Defend (explain out loud), Beyond the Prompt (think where AI can't). " + (J.config.openAllWorlds ? "And a boss level that brings it all together." : "Then a boss level."),
           "You score for judging quality, finding real problems and explaining specifically. Guessing whether something was written by AI is worth a little — because it matters much less than whether the work is any good.",
           "Some levels ask you to bet on your confidence. Being honest about what you don't know is part of the skill.",
           "Everything you do feeds a one-page judgement record you can use for your own coursework."

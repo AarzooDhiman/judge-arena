@@ -21,12 +21,18 @@ JUDGE.config = {
     { code: "26/27", label: "2026/27" },
     { code: "older", label: "Earlier year" }
   ],
+  openAllWorlds: true,       // true: every world and the final level are open from the start
+                             // false: each world opens when the one before it is finished
   copyAllowance: 2,          // copies allowed before copying is blocked (see section 7)
   blockPasteInAnswers: false, // if true, pasting into answer boxes is blocked too
 
   // Instructor code: unlocks all worlds and the QR / class tools on this device.
-  // Change this before you publish.
-  instructorCode: "JA-staff1234",
+  // Only hashes are stored here. To change the code, open tools/hash-code.html,
+  // type the new code and paste both lines it shows over the two below.
+  // The second hash is used only where the browser has no crypto.subtle
+  // (for example plain http on a network address).
+  instructorCodeHash: "7b1b39f8a51efb9f25db4570699f4b9c3955f3968166e0092fe0d3cbdc9966fa",
+  instructorCodeHashFallback: "724b4ad7",
 
   // Optional link back to the JUDGE / DAIM site, shown in the footer.
   judgeSiteUrl: "",

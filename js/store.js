@@ -187,7 +187,7 @@
   S.worldStars = (w) => w.levels.reduce((s, l) => s + ((S.levelState(l.id) || {}).stars || 0), 0);
   S.worldUnlocked = function (w) {
     if (!S.state) return false;
-    if (S.state.unlockAll) return true;
+    if ((J.config && J.config.openAllWorlds) || S.state.unlockAll) return true;
     const ws = S.worlds();
     const i = ws.indexOf(w);
     return i <= 0 || S.worldDone(ws[i - 1]);

@@ -1,0 +1,42 @@
+<!doctype html>
+<html lang="en-GB">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="robots" content="noindex">
+<title>Instructor code hash</title>
+<link rel="stylesheet" href="../css/style.css">
+<style>
+  main { max-width: 640px; margin: 0 auto; padding: 24px 16px; display: flex; flex-direction: column; gap: 14px; }
+  input, textarea { width: 100%; box-sizing: border-box; }
+  textarea { white-space: pre; font-size: 0.8rem; }
+</style>
+</head>
+<body>
+<main>
+  <h1>Instructor code hash</h1>
+  <p>Type the new instructor code, then paste the two lines below into <code>js/config.js</code>, replacing the old ones. Nothing is sent or saved.</p>
+  <label for="code">Instructor code</label>
+  <input id="code" type="text" autocomplete="off" autocapitalize="off" spellcheck="false">
+  <p class="hint">Use at least 12 characters that you don't use anywhere else. Spaces at the start or end are ignored.</p>
+  <label for="out">Lines for js/config.js</label>
+  <textarea id="out" rows="5" readonly></textarea>
+  <p id="warn" class="error" role="alert" hidden>This browser can't work out SHA-256 here. Open this page directly from your computer, over https, or with Live Server on localhost.</p>
+</main>
+<script src="../js/util.js"></script>
+<script>
+  (function () {
+    const U = window.JUDGE.util;
+    const code = document.getElementById("code"), out = document.getElementById("out"), warn = document.getElementById("warn");
+    code.addEventListener("input", async function () {
+      const v = code.value.trim();
+      if (!v) { out.value = ""; return; }
+      const sha = await U.sha256Hex(v);
+      if (v !== code.value.trim()) return; // the box has changed since
+      warn.hidden = sha !== null;
+      out.value = sha === null ? "" : '  instructorCodeHash: "' + sha + '",\n  instructorCodeHashFallback: "' + U.hash(v) + '",';
+    });
+  })();
+</script>
+</body>
+</html>

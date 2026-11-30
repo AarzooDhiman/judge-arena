@@ -80,6 +80,20 @@
     return (h >>> 0).toString(16);
   };
 
+  /* SHA-256 of a string as hex, or null where the browser has no crypto.subtle. */
+  U.sha256Hex = async function (s) {
+    if (!(window.crypto && window.crypto.subtle)) return null;
+    const buf = await window.crypto.subtle.digest("SHA-256", new TextEncoder().encode(s));
+    return Array.from(new Uint8Array(buf), (b) => b.toString(16).padStart(2, "0")).join("");
+  };
+  /* Does the typed code match the stored hashes? Uses U.hash only when SHA-256 isn't available. */
+  U.codeMatches = async function (code, sha, fallback) {
+    let hex = null;
+    try { hex = await U.sha256Hex(code); } catch (e) { console.warn("SHA-256 unavailable", e); }
+    if (hex !== null) return !!sha && hex === String(sha).toLowerCase();
+    return !!fallback && U.hash(code) === String(fallback).toLowerCase();
+  };
+
   /* ---- safe storage ---- */
   U.lsGet = function (k) { try { const v = localStorage.getItem(k); return v ? JSON.parse(v) : null; } catch (e) { return null; } };
   U.lsSet = function (k, v) { try { localStorage.setItem(k, JSON.stringify(v)); return true; } catch (e) { return false; } };
