@@ -44,9 +44,9 @@ JUDGE.boss = {
           snippets: [
             { id: "b1", title: "Cell 1 — prepare and split",
               code: `df = df.sort_values("scheduled_time")
-          print(len(df), round(df["late"].mean(), 2))
-          X_train, X_test, y_train, y_test = train_test_split(
-              X, y, test_size=0.2, shuffle=True, random_state=1)`,
+print(len(df), round(df["late"].mean(), 2))
+X_train, X_test, y_train, y_test = train_test_split(
+    X, y, test_size=0.2, shuffle=True, random_state=1)`,
               output: "312000 0.21",
               claims: [
                 { id: "a", ok: true,  text: "We used 312,000 stop arrivals.", why: "Printed." },
@@ -57,8 +57,8 @@ JUDGE.boss = {
               ] },
             { id: "b2", title: "Cell 2 — model and features",
               code: `gb = GradientBoostingClassifier(random_state=1).fit(X_train, y_train)
-          print(classification_report(y_test, gb.predict(X_test), digits=2))
-          print(pd.Series(gb.feature_importances_, index=X.columns).nlargest(2).round(2))`,
+print(classification_report(y_test, gb.predict(X_test), digits=2))
+print(pd.Series(gb.feature_importances_, index=X.columns).nlargest(2).round(2))`,
               output: "              precision  recall\non_time            0.91    0.87\nlate               0.55    0.68\n\nrain_mm        0.31\nhour_of_day    0.24",
               claims: [
                 { id: "a", ok: true,  text: "Gradient boosting (Friedman, 2001) caught 68% of late arrivals.", why: "Late recall 0.68; correct citation." },

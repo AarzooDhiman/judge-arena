@@ -57,14 +57,14 @@ JUDGE.worlds.push({
       snippets: [
         { id: "h1", title: "Cell 2 — load and split",
           code: `df = pd.read_csv("data/readmit.csv")
-      print(df.shape)
-      print(df["readmitted"].mean().round(3))
+print(df.shape)
+print(df["readmitted"].mean().round(3))
 
-      X = df.drop(columns=["readmitted", "patient_id"])
-      y = df["readmitted"]
-      X_train, X_test, y_train, y_test = train_test_split(
-          X, y, test_size=0.2, stratify=y, random_state=42)
-      print(len(X_train), len(X_test))`,
+X = df.drop(columns=["readmitted", "patient_id"])
+y = df["readmitted"]
+X_train, X_test, y_train, y_test = train_test_split(
+    X, y, test_size=0.2, stratify=y, random_state=42)
+print(len(X_train), len(X_test))`,
           output: "(4812, 39)\n0.116\n3849 963",
           claims: [
             { id: "a", ok: true,  text: "The dataset contains 4,812 discharges.", why: "The shape (4812, 39) shows 4,812 rows." },
@@ -75,9 +75,9 @@ JUDGE.worlds.push({
           ] },
         { id: "h2", title: "Cell 3 — rebalance the training data",
           code: `smote = SMOTE(random_state=42)
-      X_res, y_res = smote.fit_resample(X_train, y_train)
-      print(y_train.value_counts().to_dict())
-      print(y_res.value_counts().to_dict())`,
+X_res, y_res = smote.fit_resample(X_train, y_train)
+print(y_train.value_counts().to_dict())
+print(y_res.value_counts().to_dict())`,
           output: "{0: 3403, 1: 446}\n{0: 3403, 1: 3403}",
           claims: [
             { id: "a", ok: true,  text: "SMOTE was applied to the training data only; the test set was not resampled.", why: "fit_resample is called on X_train and y_train only." },
@@ -88,14 +88,14 @@ JUDGE.worlds.push({
           ] },
         { id: "h3", title: "Cell 4 — train and evaluate",
           code: `model = XGBClassifier(n_estimators=300, max_depth=6,
-                            learning_rate=0.05, random_state=42)
-      model.fit(X_res, y_res)
-      proba = model.predict_proba(X_test)[:, 1]
-      pred = (proba >= 0.5).astype(int)
-      print("AUROC", round(roc_auc_score(y_test, proba), 2))
-      print("PR-AUC", round(average_precision_score(y_test, proba), 2))
-      print("Recall", round(recall_score(y_test, pred), 2),
-            "Precision", round(precision_score(y_test, pred), 2))`,
+                      learning_rate=0.05, random_state=42)
+model.fit(X_res, y_res)
+proba = model.predict_proba(X_test)[:, 1]
+pred = (proba >= 0.5).astype(int)
+print("AUROC", round(roc_auc_score(y_test, proba), 2))
+print("PR-AUC", round(average_precision_score(y_test, proba), 2))
+print("Recall", round(recall_score(y_test, pred), 2),
+      "Precision", round(precision_score(y_test, pred), 2))`,
           output: "AUROC 0.86\nPR-AUC 0.52\nRecall 0.74 Precision 0.41",
           claims: [
             { id: "a", ok: true,  text: "XGBoost reached an AUROC of 0.86 on the held-out test set.", why: "First output line, computed on X_test." },
@@ -106,9 +106,9 @@ JUDGE.worlds.push({
           ] },
         { id: "h4", title: "Cell 5 — explain the model",
           code: `explainer = shap.TreeExplainer(model)
-      sv = explainer.shap_values(X_test)
-      imp = pd.Series(np.abs(sv).mean(0), index=X_test.columns)
-      print(imp.sort_values(ascending=False).head(3).round(3))`,
+sv = explainer.shap_values(X_test)
+imp = pd.Series(np.abs(sv).mean(0), index=X_test.columns)
+print(imp.sort_values(ascending=False).head(3).round(3))`,
           output: "prior_admissions_12m    0.412\nlives_alone             0.187\nage                     0.153",
           claims: [
             { id: "a", ok: true,  text: "Mean absolute SHAP values (Lundberg & Lee, 2017) show admissions in the previous 12 months as the strongest predictor.", why: "Top of the output; correct citation." },
@@ -168,11 +168,11 @@ JUDGE.worlds.push({
       snippets: [
         { id: "m1", title: "Cell 1 — clean the comments",
           code: `df = pd.read_csv("data/feedback_2023_24.csv")
-      print(len(df))
-      df = df.dropna(subset=["text"])
-      df = df.drop_duplicates(subset="text")
-      df = df[df.groupby("module")["text"].transform("count") >= 10]
-      print(len(df))`,
+print(len(df))
+df = df.dropna(subset=["text"])
+df = df.drop_duplicates(subset="text")
+df = df[df.groupby("module")["text"].transform("count") >= 10]
+print(len(df))`,
           output: "2300\n1840",
           claims: [
             { id: "a", ok: true,  text: "\"We started with 2,300 comments.\"", why: "First output line." },
@@ -183,9 +183,9 @@ JUDGE.worlds.push({
           ] },
         { id: "m2", title: "Cell 2 — labels and split",
           code: `print(df["label"].value_counts(normalize=True).round(2).to_dict())
-      train_df, test_df = train_test_split(
-          df, test_size=0.2, stratify=df["label"], random_state=7)
-      print(len(train_df), len(test_df))`,
+train_df, test_df = train_test_split(
+    df, test_size=0.2, stratify=df["label"], random_state=7)
+print(len(train_df), len(test_df))`,
           output: "{'positive': 0.78, 'neutral': 0.13, 'negative': 0.09}\n1472 368",
           claims: [
             { id: "a", ok: true,  text: "\"78% of comments were positive and only 9% negative.\"", why: "First output line." },
@@ -196,11 +196,11 @@ JUDGE.worlds.push({
           ] },
         { id: "m3", title: "Cell 3 — fine-tune",
           code: `tok = AutoTokenizer.from_pretrained("distilbert-base-uncased")
-      model = AutoModelForSequenceClassification.from_pretrained(
-          "distilbert-base-uncased", num_labels=3)
-      args = TrainingArguments("out", num_train_epochs=3)
-      trainer = Trainer(model=model, args=args, train_dataset=to_ds(train_df, tok))
-      print(trainer.train())`,
+model = AutoModelForSequenceClassification.from_pretrained(
+    "distilbert-base-uncased", num_labels=3)
+args = TrainingArguments("out", num_train_epochs=3)
+trainer = Trainer(model=model, args=args, train_dataset=to_ds(train_df, tok))
+print(trainer.train())`,
           output: "TrainOutput(global_step=552, training_loss=0.41, epoch=3.0)",
           claims: [
             { id: "a", ok: true,  text: "\"We fine-tuned DistilBERT for three epochs.\"", why: "num_train_epochs=3, and the output shows epoch=3.0." },
@@ -211,9 +211,9 @@ JUDGE.worlds.push({
           ] },
         { id: "m4", title: "Cell 4 — evaluate",
           code: `out = trainer.predict(to_ds(test_df, tok))
-      preds = out.predictions.argmax(-1)
-      print(classification_report(test_df["label_id"], preds,
-            target_names=["negative", "neutral", "positive"], digits=2))`,
+preds = out.predictions.argmax(-1)
+print(classification_report(test_df["label_id"], preds,
+      target_names=["negative", "neutral", "positive"], digits=2))`,
           output: "              precision  recall  f1-score\nnegative           0.68    0.52      0.59\nneutral            0.55    0.61      0.58\npositive           0.95    0.98      0.96\n\naccuracy                             0.89\nmacro avg                            0.71",
           claims: [
             { id: "a", ok: true,  text: "\"Accuracy was 89%.\"", why: "accuracy 0.89." },
