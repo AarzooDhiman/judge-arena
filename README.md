@@ -38,8 +38,6 @@ All answers are in the page source. JUDGE Arena is for formative practice only; 
 
 Double-clicking `index.html` also works in most browsers.
 
-If `supabase.enabled` is `true` in `js/config.js` but you haven't run the database script yet (see below), sign-in will fail. Set it to `false` to play on one device without a database.
-
 **Instructor preview:** on the sign-in page, open *Instructor access* and enter your instructor code. `js/config.js` holds only its hash.
 
 
@@ -94,7 +92,6 @@ Edit the text and refresh. See `DEVELOPING.md` for step-by-step VS Code prompts.
 
 All projects, people, data and numbers are **fictional**. "Human" examples were written to reflect typical student work. "AI" examples were written as typical AI output, some from careful prompts and some from lazy ones. Citations flagged as fabricated in the Hunt levels do not exist.
 
-For the strongest classroom reveal, swap in a few genuine samples: your own writing, consented past work, or AI output you generate yourself.
 
 ## Folder structure
 
